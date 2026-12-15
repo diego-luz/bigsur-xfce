@@ -4,6 +4,6 @@ Roda so com a biblioteca padrao do Python, que ja vem instalada no Debian.
 Nada de pip, nada de dependencia externa.
 """
 
-VERSAO = "0.1.0"
+VERSAO = "0.1.1"
 
 __all__ = ["VERSAO"]
