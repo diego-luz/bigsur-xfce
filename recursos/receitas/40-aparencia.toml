@@ -185,15 +185,21 @@ else
     d3_xfconf xfce4-desktop "$p" string
     xfconf-query -c xfce4-desktop -p "$p" -s "$D3_PAPEL_ARQUIVO"
   done
-  # a chave do monitor atual pode ainda nao existir
+  # a chave do monitor atual pode ainda nao existir. Vai em todas as areas de
+  # trabalho: com uma imagem so para todas (single-workspace-mode), o xfdesktop
+  # usa a da area single-workspace-number, que nem sempre e a 0
+  areas=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null || echo 4)
+  unica=$(xfconf-query -c xfce4-desktop -p /backdrop/single-workspace-number 2>/dev/null || echo 0)
+  [ "$unica" -lt "$areas" ] || areas=$((unica+1))
   for mon in $(xrandr --query 2>/dev/null | awk '/ connected/{print $1}'); do
-    chave="/backdrop/screen0/monitor$mon/workspace0/last-image"
-    d3_xfconf xfce4-desktop "$chave" string
-    d3_xfconf xfce4-desktop "/backdrop/screen0/monitor$mon/workspace0/image-style" int
-    xfconf-query -c xfce4-desktop -p "$chave" -n -t string -s "$D3_PAPEL_ARQUIVO" 2>/dev/null \
-      || xfconf-query -c xfce4-desktop -p "$chave" -s "$D3_PAPEL_ARQUIVO" 2>/dev/null || true
-    xfconf-query -c xfce4-desktop -p "/backdrop/screen0/monitor$mon/workspace0/image-style" \
-      -n -t int -s 5 2>/dev/null || true
+    for area in $(seq 0 $((areas-1))); do
+      base="/backdrop/screen0/monitor$mon/workspace$area"
+      d3_xfconf xfce4-desktop "$base/last-image" string
+      d3_xfconf xfce4-desktop "$base/image-style" int
+      xfconf-query -c xfce4-desktop -p "$base/last-image" -n -t string -s "$D3_PAPEL_ARQUIVO" 2>/dev/null \
+        || xfconf-query -c xfce4-desktop -p "$base/last-image" -s "$D3_PAPEL_ARQUIVO" 2>/dev/null || true
+      xfconf-query -c xfce4-desktop -p "$base/image-style" -n -t int -s 5 2>/dev/null || true
+    done
   done
   echo "papel de parede: $(basename "$D3_PAPEL_ARQUIVO")"
 fi

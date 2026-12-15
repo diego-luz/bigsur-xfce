@@ -17,8 +17,16 @@ for _ in $(seq 50); do pgrep -x -u "$(id -u)" plank >/dev/null || break; sleep 0
 pkill -KILL -x -u "$(id -u)" plank 2>/dev/null && sleep 0.5
 if [ -e "$HOME/.config/autostart/plank.desktop" ]; then d3_antes "$HOME/.config/autostart/plank.desktop"; fi
 rm -f "$HOME/.config/autostart/plank.desktop"
+if [ -e "$HOME/.local/bin/d3bian-docks" ]; then d3_antes "$HOME/.local/bin/d3bian-docks"; fi
+rm -f "$HOME/.local/bin/d3bian-docks"
 echo "dock desligado; o pacote continua instalado, religar e imediato"
 '''
+
+[[passo]]
+tipo = "copiar"
+se = "dock == sim"
+origem = "@@arquivos@@/docks.sh"
+destino = "~/.local/bin/d3bian-docks"
 
 [[passo]]
 tipo = "script"
@@ -146,6 +154,10 @@ pref show-dock-item false
 pref theme WhiteSur
 pref zoom-enabled true
 pref zoom-percent 145
+# um dock por tela: os das outras telas renascem como copia do dock1
+rm -rf "$HOME"/.config/plank/dock[2-9]/launchers
+if command -v gsettings >/dev/null; then d3_gsettings net.launchpad.plank enabled-docks; fi
+bash "$D3_ARQUIVOS/docks.sh" || echo "  nao consegui montar o dock das outras telas"
 setsid plank >/dev/null 2>&1 < /dev/null &
 # so termina com ele de pe (dono do nome no D-Bus): a receita 61 pode
 # reinicia-lo logo em seguida, e matar o plank no meio da subida o deixa preso
@@ -162,4 +174,4 @@ tipo = "autostart"
 se = "dock == sim"
 id = "plank"
 nome = "Dock"
-comando = "plank"
+comando = "@@HOME@@/.local/bin/d3bian-docks iniciar"
